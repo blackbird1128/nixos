@@ -13,6 +13,10 @@
 
     # hardware.facter.reportPath = ./facter.json;
 
+  # Work around the Linux 6.18.57+ ACPI regression that powers off on resume.
+  # Keep the regular button driver; remove this once the kernel fix is included.
+  boot.blacklistedKernelModules = [ "tiny_power_button" ];
+
   boot.kernelParams = [
     "mem_sleep_default=deep"
     "amd_pstate=active"
