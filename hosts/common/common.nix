@@ -44,6 +44,18 @@ in
   networking.networkmanager.enable = true;
   networking.firewall.enable = true;
 
+  environment.etc."openfortivpn/config".text = ''
+    host = vpn.unistra.fr
+    port = 443
+
+    set-dns = 1
+    set-routes = 1
+    pppd-use-peerdns = 1
+
+    # Uncomment and replace with the verified certificate SHA-256 fingerprint if required.
+    # trusted-cert = 9df608e42aec7d690d9234468e08c69e04745e46955ae5ae2c3e81f66059810b
+  '';
+
   boot.kernelModules = [ "ntsync" ];
 
   services.fstrim = {
@@ -225,6 +237,8 @@ in
     mons
     ntfs3g
     networkmanagerapplet
+    openfortivpn
+    openssl
     p7zip
     pavucontrol
     perl
