@@ -153,18 +153,38 @@ in
   #  /etc/profiles/per-user/alexj/etc/profile.d/hm-session-vars.sh
   #
   home.sessionVariables = {
-    EDITOR = "emacs";
+    EDITOR = "emacsclient --tty";
+    VISUAL = "emacsclient --create-frame";
   };
 
   # Let Home Manager install and manage itself.
   programs.home-manager.enable = true;
+
+  services.emacs = {
+    enable = true;
+    startWithUserSession = "graphical";
+    socketActivation.enable = true;
+    client = {
+      enable = true;
+      arguments = [ "--create-frame" "--no-wait" ];
+    };
+  };
+
+  xdg.desktopEntries.emacs = {
+    name = "Emacs";
+    genericName = "Text Editor";
+    exec = "${pkgs.emacs}/bin/emacsclient --create-frame --no-wait %F";
+    icon = "emacs";
+    terminal = false;
+    categories = [ "Development" "TextEditor" ];
+  };
 
   programs.git = {
     enable = true;
     settings = {
       user.name = "blackbird1128";
       user.email = "37084688+blackbird1128@users.noreply.github.com";
-      core.editor = "emacs";
+      core.editor = "emacsclient --tty";
       init.defaultBranch = "main";
       credential = {
         helper = "store --file ~/.git-credentials";
