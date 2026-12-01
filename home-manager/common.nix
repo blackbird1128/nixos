@@ -40,6 +40,18 @@ let
     text = builtins.readFile ./scripts/screen-lock.sh;
   };
 
+  screenshot = pkgs.writeShellApplication {
+    name = "screenshot";
+    runtimeInputs = with pkgs; [
+      coreutils
+      imagemagick
+      libnotify
+      slop
+      xclip
+    ];
+    text = builtins.readFile ./scripts/screenshot.sh;
+  };
+
   smart-ocr = pkgs.writeShellApplication {
     name = "smart-ocr";
     runtimeInputs = with pkgs; [
@@ -98,12 +110,14 @@ in
     television
     bat
     caffeine-ng
+    xournalpp
     yt-dlp
     zotero
     audio-control
     brightness-control
     player-status
     screen-lock
+    screenshot
     smart-ocr
   ];
 
