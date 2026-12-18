@@ -272,7 +272,7 @@ in
     ninja
     hyperfine
     codex
-    opencode
+    cloc
   ];
 
   programs.thunar  = {
