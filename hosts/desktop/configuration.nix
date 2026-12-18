@@ -4,6 +4,28 @@
 
 { config, lib, pkgs, inputs, ... }:
 
+let
+  g502Hub = pkgs.python3Packages.buildPythonApplication {
+    pname = "g502-hub";
+    version = "0.7.0";
+    pyproject = true;
+    src = pkgs.fetchFromGitHub {
+      owner = "Ahmedxsaad";
+      repo = "g502-hub";
+      rev = "081a89f1f9c977c71c129f7e9579cbee37a41697";
+      hash = "sha256-urU9zYXsnP2rT+aysIoIoqNblYVC3A98q4hLNonR97g=";
+    };
+    build-system = [ pkgs.python3Packages.setuptools ];
+    dependencies = with pkgs.python3Packages; [ pyside6 numpy ];
+    buildInputs = [ pkgs.qt6.qtbase ];
+    nativeBuildInputs = [ pkgs.qt6.wrapQtAppsHook ];
+    dontWrapQtApps = true;
+    preFixup = ''
+      makeWrapperArgs+=("''${qtWrapperArgs[@]}")
+    '';
+    doCheck = false;
+  };
+in
 {
   imports =
     [ # Include the results of the hardware scan.
@@ -41,6 +63,14 @@
   programs.gamescope.enable = true;
 
   services.hardware.openrgb.enable = true;
+  services.ratbagd.enable = true;
+
+  # Allow the logged-in user to configure the G502 X via its receiver.
+  services.udev.extraRules = ''
+    KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c547", TAG+="uaccess"
+    KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c098", TAG+="uaccess"
+    KERNEL=="hidraw*", SUBSYSTEM=="hidraw", KERNELS=="0003:046D:409F.*", TAG+="uaccess"
+  '';
 
   services.power-profiles-daemon.enable = true;
   powerManagement = {
@@ -71,7 +101,14 @@
   # List packages installed in system profile. To search, run:
   # $ nix search wget
   environment.systemPackages = with pkgs; [
-    
+    piper
+    g502Hub
+    (pkgs.makeDesktopItem {
+      name = "g502-hub";
+      desktopName = "G502 Hub";
+      exec = "${g502Hub}/bin/g502hub-gui";
+      categories = [ "Settings" "HardwareSettings" ];
+    })
   ];
   
   services.xserver = {
