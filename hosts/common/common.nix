@@ -12,6 +12,12 @@ in
     # Allow unfree packages
   nixpkgs.config.allowUnfree = true;
 
+  # Zotero requires Firefox ESR 140, marked insecure after its 2026-10-13 end of life.
+  # Remove this exception when Zotero uses a supported Firefox runtime.
+  nixpkgs.config.permittedInsecurePackages = [
+    "firefox-esr-140-bin-unwrapped-140.17.0esr"
+  ];
+
   home-manager = {
     useGlobalPkgs = true;
     useUserPackages = true;
@@ -249,6 +255,7 @@ in
     slop
     stow
     sysstat
+    usbutils
     wget
     xclip
     xrandr
@@ -263,6 +270,7 @@ in
     mpv
     graphviz
     ninja
+    hyperfine
     codex
     opencode
   ];
@@ -305,10 +313,13 @@ in
     windowManager.i3 = {
       enable = true;
       package = pkgs.i3;
-      extraPackages = with pkgs; [dmenu i3status i3blocks i3lock-color];
+      extraPackages = with pkgs; [ i3blocks i3lock-color ];
     };
 
  };
+
+  # Allow PipeWire to acquire real-time scheduling priority.
+  security.rtkit.enable = true;
 
   services.pipewire = {
     enable = true;

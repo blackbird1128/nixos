@@ -216,8 +216,16 @@ in
   programs.zoxide = {
     enable = true;
     enableZshIntegration = true;
-
   };
+  programs.starship = {
+    enable = true;
+    enableZshIntegration = true;
+  };
+  programs.mcfly = {
+    enable = true;
+    enableZshIntegration = true;
+  };
+  home.file.".config/zsh/home-manager-init.zsh".text = config.programs.zsh.initContent;
   programs.htop.enable = true;
   programs.ripgrep.enable = true;
 
